@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="48"
+   height="48"
+   viewBox="0 0 48 48"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="ma-refined.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="px"
+     inkscape:current-layer="layer-glyph" />
+  <defs
+     id="defs1">
+    <!-- Scanlines: 0.5px pitch, locked to the pixel grid. Each stripe colour is the
+         fringe colour desaturated by 0.66 at equal luminance, baked in so the file
+         needs no blend modes or clipping and looks the same in every renderer. -->
+    <pattern
+       id="scan-green"
+       patternUnits="userSpaceOnUse"
+       x="0"
+       y="0"
+       width="48"
+       height="0.5">
+      <rect
+         id="scan-green-line"
+         x="0"
+         y="0"
+         width="48"
+         height="0.25"
+         style="fill:#63ba63;stroke:none" />
+    </pattern>
+    <pattern
+       id="scan-magenta"
+       patternUnits="userSpaceOnUse"
+       x="0"
+       y="0"
+       width="48"
+       height="0.5">
+      <rect
+         id="scan-magenta-line"
+         x="0"
+         y="0"
+         width="48"
+         height="0.25"
+         style="fill:#9a4489;stroke:none" />
+    </pattern>
+    <pattern
+       id="scan-cyan"
+       patternUnits="userSpaceOnUse"
+       x="0"
+       y="0"
+       width="48"
+       height="0.5">
+      <rect
+         id="scan-cyan-line"
+         x="0"
+         y="0"
+         width="48"
+         height="0.25"
+         style="fill:#76cdcd;stroke:none" />
+    </pattern>
+    <!-- Soft bloom under the colour fringes -->
+    <filter
+       id="bloom"
+       inkscape:label="Bloom"
+       filterUnits="userSpaceOnUse"
+       x="0"
+       y="0"
+       width="48"
+       height="48"
+       style="color-interpolation-filters:sRGB">
+      <feGaussianBlur
+         id="bloom-blur"
+         stdDeviation="0.6" />
+    </filter>
+  </defs>
+  <g
+     id="layer-bloom"
+     inkscape:groupmode="layer"
+     inkscape:label="bloom"
+     style="opacity:0.5;filter:url(#bloom)">
+    <use
+       id="bloom-green"
+       xlink:href="#glyph"
+       transform="translate(2,0)"
+       style="fill:#00ff00" />
+    <use
+       id="bloom-magenta"
+       xlink:href="#glyph"
+       transform="translate(1,0)"
+       style="fill:#ff04cd" />
+    <use
+       id="bloom-cyan"
+       xlink:href="#glyph"
+       transform="translate(-2,0)"
+       style="fill:#00ffff" />
+  </g>
+  <g
+     id="layer-fringe"
+     inkscape:groupmode="layer"
+     inkscape:label="fringe">
+    <use
+       id="fringe-green"
+       inkscape:label="green"
+       xlink:href="#glyph"
+       transform="translate(2,0)"
+       style="fill:#00ff00" />
+    <use
+       id="scanlines-green"
+       inkscape:label="green scanlines"
+       xlink:href="#glyph"
+       transform="translate(2,0)"
+       style="fill:url(#scan-green) none" />
+    <use
+       id="fringe-magenta"
+       inkscape:label="magenta"
+       xlink:href="#glyph"
+       transform="translate(1,0)"
+       style="fill:#ff04cd" />
+    <use
+       id="scanlines-magenta"
+       inkscape:label="magenta scanlines"
+       xlink:href="#glyph"
+       transform="translate(1,0)"
+       style="fill:url(#scan-magenta) none" />
+    <use
+       id="fringe-cyan"
+       inkscape:label="cyan"
+       xlink:href="#glyph"
+       transform="translate(-2,0)"
+       style="fill:#00ffff" />
+    <use
+       id="scanlines-cyan"
+       inkscape:label="cyan scanlines"
+       xlink:href="#glyph"
+       transform="translate(-2,0)"
+       style="fill:url(#scan-cyan) none" />
+  </g>
+  <g
+     id="layer-glyph"
+     inkscape:groupmode="layer"
+     inkscape:label="glyph"
+     style="fill:#ffffff;stroke:none">
+    <!-- Master shape. Every fringe, scanline overlay and bloom shape is a clone of this path. -->
+    <path
+       id="glyph"
+       inkscape:label="white"
+       d="M 5,3 L 14.5,3 L 25,45 L 19.75,45 L 10,6 L 10,45 L 5,45 Z M 27.25,3 L 32.5,3 L 43,45 L 37.75,45 L 33,26 L 26,26 L 25,22 L 32,22 Z" />
+  </g>
+</svg>
