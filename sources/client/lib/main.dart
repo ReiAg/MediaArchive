@@ -2,19 +2,39 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:media_archiver/data/database/app_database.dart';
+import 'package:media_archiver/data/repositories/media_repository.dart';
+import 'package:media_archiver/dev/page_preview.dart';
+import 'package:media_archiver/dev/sample_media_items.dart';
+import 'package:media_archiver/features/add_item/view/add_item_page.dart';
 import 'package:media_archiver/features/home/view/home_page.dart';
+import 'package:media_archiver/features/library/view/library_page.dart';
 import 'package:media_archiver/features/login/bloc/login_bloc.dart';
 import 'package:media_archiver/features/login/view/login_page.dart';
+import 'package:media_archiver/features/search/view/search_page.dart';
+import 'package:media_archiver/features/shell/view/app_shell.dart';
 import 'package:media_archiver/features/welcome/view/welcome_page.dart';
+import 'package:media_archiver/widgets/stored_media_items.dart';
 
 void main() {
-  runApp(const MediaArchiverApp());
+  runApp(
+    // One database for the whole app, opened on first use and closed when
+    // the app shuts down.
+    RepositoryProvider(
+      create: (_) => MediaRepository(AppDatabase()),
+      dispose: (repository) => repository.close(),
+      child: const MediaArchiverApp(),
+    ),
+  );
 }
 
 abstract final class AppRoutes {
   static const String welcome = '/welcome';
   static const String login = '/login';
   static const String home = '/home';
+  static const String search = '/search';
+  static const String library = '/library';
+  static const String addItem = '/add';
 }
 
 class MediaArchiverApp extends StatelessWidget {
@@ -72,16 +92,67 @@ class MediaArchiverApp extends StatelessWidget {
           ),
         ),
       ),
+      // Full screen, over the tabs.
       GoRoute(
-        path: AppRoutes.home,
-        name: 'home',
+        path: AppRoutes.addItem,
+        name: 'addItem',
         pageBuilder: (context, state) =>
-            _buildTransitionPage(state: state, child: const HomePage()),
+            _buildTransitionPage(state: state, child: const AddItemPage()),
+      ),
+      // Tabs behind the bottom navigation bar. Each branch keeps its own
+      // state (scroll position etc.) while another tab is shown.
+      StatefulShellRoute.indexedStack(
+        pageBuilder: (context, state, navigationShell) => _buildTransitionPage(
+          state: state,
+          child: AppShell(
+            currentIndex: navigationShell.currentIndex,
+            // Tapping the current tab again goes back to that tab's start.
+            onTabSelected: (index) => navigationShell.goBranch(
+              index,
+              initialLocation: index == navigationShell.currentIndex,
+            ),
+            child: navigationShell,
+          ),
+        ),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.home,
+                name: 'home',
+                builder: (context, state) => StoredMediaItems(
+                  builder: (context, items) => HomePage(items: items),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.search,
+                name: 'search',
+                builder: (context, state) => const SearchPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.library,
+                name: 'library',
+                builder: (context, state) => StoredMediaItems(
+                  builder: (context, items) => LibraryPage(items: items),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     ],
   );
 
-  static final ThemeData _theme = _buildTheme();
+  /// App-wide theme, also used by widget previews.
+  static final ThemeData theme = _buildTheme();
 
   static ThemeData _buildTheme() {
     final base = ThemeData(
@@ -119,8 +190,34 @@ class MediaArchiverApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'Media Archive',
-      theme: _theme,
+      theme: theme,
       routerConfig: _router,
     );
   }
 }
+
+// Every page as it looks in the app, side by side in the Widget Preview
+// panel. Tab pages are shown inside the shell, with the navigation bar.
+// Static: taps don't navigate here.
+
+@PagePreview(name: 'Welcome', groupBySize: true)
+Widget appWelcomePreview() => welcomePagePreview();
+
+@PagePreview(name: 'Login', groupBySize: true)
+Widget appLoginPreview() => loginPagePreview();
+
+@PagePreview(name: 'Home', groupBySize: true)
+Widget appHomePreview() => _shellPreview(0, HomePage(items: sampleMediaItems));
+
+@PagePreview(name: 'Search', groupBySize: true)
+Widget appSearchPreview() => _shellPreview(1, const SearchPage());
+
+@PagePreview(name: 'Library', groupBySize: true)
+Widget appLibraryPreview() =>
+    _shellPreview(2, LibraryPage(items: sampleMediaItems));
+
+@PagePreview(name: 'Add title', groupBySize: true)
+Widget appAddItemPreview() => addItemPagePreview();
+
+Widget _shellPreview(int tab, Widget page) =>
+    AppShell(currentIndex: tab, onTabSelected: (_) {}, child: page);

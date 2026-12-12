@@ -5,10 +5,18 @@ import 'package:flutter/material.dart';
 /// Wraps [child] with a subtle CRT scanline, phosphor glow, and vignette background.
 ///
 /// Set [animate] to `true` to enable the subtle phosphor pulse and refresh sweep.
+/// An optional [pattern] is layered between the base glow and the scanlines,
+/// so it reads as if it were drawn on the CRT screen.
 class CrtBackground extends StatefulWidget {
-  const CrtBackground({super.key, this.animate = false, required this.child});
+  const CrtBackground({
+    super.key,
+    this.animate = false,
+    this.pattern,
+    required this.child,
+  });
 
   final bool animate;
+  final Widget? pattern;
   final Widget child;
 
   @override
@@ -67,11 +75,19 @@ class _CrtBackgroundState extends State<CrtBackground>
           child: IgnorePointer(
             child: RepaintBoundary(
               child: CustomPaint(
-                painter: _StaticCrtPainter(
+                painter: _CrtBasePainter(
                   surfaceColor: colorScheme.surface,
                   glowColor: colorScheme.primary,
                 ),
               ),
+            ),
+          ),
+        ),
+        if (widget.pattern case final pattern?) Positioned.fill(child: pattern),
+        const Positioned.fill(
+          child: IgnorePointer(
+            child: RepaintBoundary(
+              child: CustomPaint(painter: _CrtScanlinePainter()),
             ),
           ),
         ),
@@ -97,11 +113,8 @@ class _CrtBackgroundState extends State<CrtBackground>
   }
 }
 
-class _StaticCrtPainter extends CustomPainter {
-  const _StaticCrtPainter({
-    required this.surfaceColor,
-    required this.glowColor,
-  });
+class _CrtBasePainter extends CustomPainter {
+  const _CrtBasePainter({required this.surfaceColor, required this.glowColor});
 
   final Color surfaceColor;
   final Color glowColor;
@@ -123,6 +136,21 @@ class _StaticCrtPainter extends CustomPainter {
         stops: const [0.0, 0.55, 1.0],
       ).createShader(rect);
     canvas.drawRect(rect, basePaint);
+  }
+
+  @override
+  bool shouldRepaint(_CrtBasePainter oldDelegate) {
+    return oldDelegate.surfaceColor != surfaceColor ||
+        oldDelegate.glowColor != glowColor;
+  }
+}
+
+class _CrtScanlinePainter extends CustomPainter {
+  const _CrtScanlinePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
 
     // Subtle horizontal scanlines (1px dark groove every 3px).
     final scanlinePaint = Paint()
@@ -145,10 +173,7 @@ class _StaticCrtPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_StaticCrtPainter oldDelegate) {
-    return oldDelegate.surfaceColor != surfaceColor ||
-        oldDelegate.glowColor != glowColor;
-  }
+  bool shouldRepaint(_CrtScanlinePainter oldDelegate) => false;
 }
 
 class _AnimatedCrtOverlayPainter extends CustomPainter {

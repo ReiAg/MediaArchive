@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:media_archiver/dev/page_preview.dart';
 import 'package:media_archiver/features/login/bloc/login_bloc.dart';
 import 'package:media_archiver/main.dart';
 import 'package:media_archiver/widgets/crt_background.dart';
@@ -159,3 +160,7 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 }
+
+@PagePreview(name: 'Login')
+Widget loginPagePreview() =>
+    BlocProvider(create: (_) => LoginBloc(), child: const LoginPage());

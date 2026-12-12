@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:media_archiver/dev/page_preview.dart';
 import 'package:media_archiver/main.dart';
 import 'package:media_archiver/widgets/crt_background.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -94,3 +95,6 @@ class WelcomePage extends StatelessWidget {
     );
   }
 }
+
+@PagePreview(name: 'Welcome')
+Widget welcomePagePreview() => const WelcomePage();
