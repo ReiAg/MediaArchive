@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Heading bar of a tab page: sits on the page's background and scrolls away
 /// with the content instead of staying pinned. Use as the first sliver of

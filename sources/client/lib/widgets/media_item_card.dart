@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:media_archiver/dev/sample_media_items.dart';
 import 'package:media_archiver/domain/media/media_item.dart';
 import 'package:media_archiver/domain/media/media_type.dart';

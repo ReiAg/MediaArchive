@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:media_archiver/data/database/app_database.dart';
 import 'package:media_archiver/data/repositories/media_repository.dart';
 import 'package:media_archiver/dev/page_preview.dart';
@@ -155,34 +154,12 @@ class MediaArchiverApp extends StatelessWidget {
   static final ThemeData theme = _buildTheme();
 
   static ThemeData _buildTheme() {
-    final base = ThemeData(
+    return ThemeData(
       colorScheme: ColorScheme.fromSeed(
         seedColor: Colors.deepPurple,
         brightness: Brightness.dark,
       ),
-    );
-
-    return base.copyWith(textTheme: _spaceMonoTextTheme(base.textTheme));
-  }
-
-  static TextTheme _spaceMonoTextTheme(TextTheme base) {
-    const apply = GoogleFonts.spaceMono;
-    return TextTheme(
-      displayLarge: apply(textStyle: base.displayLarge),
-      displayMedium: apply(textStyle: base.displayMedium),
-      displaySmall: apply(textStyle: base.displaySmall),
-      headlineLarge: apply(textStyle: base.headlineLarge),
-      headlineMedium: apply(textStyle: base.headlineMedium),
-      headlineSmall: apply(textStyle: base.headlineSmall),
-      titleLarge: apply(textStyle: base.titleLarge),
-      titleMedium: apply(textStyle: base.titleMedium),
-      titleSmall: apply(textStyle: base.titleSmall),
-      bodyLarge: apply(textStyle: base.bodyLarge),
-      bodyMedium: apply(textStyle: base.bodyMedium),
-      bodySmall: apply(textStyle: base.bodySmall),
-      labelLarge: apply(textStyle: base.labelLarge),
-      labelMedium: apply(textStyle: base.labelMedium),
-      labelSmall: apply(textStyle: base.labelSmall),
+      fontFamily: 'SpaceMono',
     );
   }
 

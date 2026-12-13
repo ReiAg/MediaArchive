@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:media_archiver/widgets/app_logo.dart';
 
 /// Frame around the main tabs: the current tab's page plus the navigation.

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:media_archiver/main.dart';
 
 /// Shows a page in the IDE's Widget Preview panel once per screen size, with

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:media_archiver/domain/media/media_type.dart';
 
 /// How each [MediaType] is shown in the UI. Kept out of the domain enum so

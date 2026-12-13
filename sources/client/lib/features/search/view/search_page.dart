@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:media_archiver/dev/page_preview.dart';
 import 'package:media_archiver/widgets/crt_background.dart';
 import 'package:media_archiver/widgets/page_top_bar.dart';

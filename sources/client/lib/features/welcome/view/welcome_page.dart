@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:media_archiver/dev/page_preview.dart';
 import 'package:media_archiver/main.dart';
 import 'package:media_archiver/widgets/crt_background.dart';

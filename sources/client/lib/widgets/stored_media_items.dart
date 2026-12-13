@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:media_archiver/data/repositories/media_repository.dart';
 import 'package:media_archiver/domain/media/media_item.dart';
 

@@ -37,7 +37,7 @@ dependencies:
   flutter_bloc: ^9.1.1
   go_router: ^18.1.4
   equatable: ^3.0.0
-  google_fonts: ^9.0.0
+  material_ui: ^1.11.0
   package_info_plus: ^10.2.2
   drift: ^2.35.4
   drift_flutter: ^0.3.1
@@ -68,6 +68,20 @@ flutter:
 
   assets:
     - assets/images/ma-refined.png
+
+  fonts:
+    - family: SpaceMono
+      fonts:
+        - asset: assets/fonts/SpaceMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/SpaceMono-Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/SpaceMono-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/SpaceMono-BoldItalic.ttf
+          weight: 700
+          style: italic
 
   # To add assets to your application, add an assets section, like this:
   # assets:

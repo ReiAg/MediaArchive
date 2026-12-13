@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The "MA" logo, as shown in the home top bar and the side rail.
 class AppLogo extends StatelessWidget {
