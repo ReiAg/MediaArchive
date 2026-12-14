@@ -29,42 +29,45 @@ class AppShell extends StatelessWidget {
   /// Material's boundary between compact and medium window sizes.
   static const double railBreakpoint = 600;
 
-  /// Whether the shell already shows the logo (at the top of the rail), so
-  /// the page shouldn't show its own. False outside a shell, e.g. in a
-  /// page's own preview.
+  /// Whether the shell already shows the logo (as the Home tab icon in the
+  /// rail when wide), so the page shouldn't show its own. False in portrait
+  /// layout (where `HomePage` keeps its upper logo) and outside a shell, e.g.
+  /// in a page's own preview.
   static bool showsLogo(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_ShellScope>()?.showsLogo ??
       false;
 
   /// In branch order (see the shell route in `main.dart`).
-  static const _tabs = [
-    (icon: Icons.home_outlined, selectedIcon: Icons.home, label: 'Home'),
-    (icon: Icons.search, selectedIcon: Icons.search, label: 'Search'),
+  static const List<({_TabIcon icon, String label})> _tabs = [
+    (icon: _LogoTabIcon(), label: 'Home'),
+    (icon: _MaterialTabIcon(Icons.search, Icons.search), label: 'Search'),
     (
-      icon: Icons.collections_bookmark_outlined,
-      selectedIcon: Icons.collections_bookmark,
+      icon: _MaterialTabIcon(
+        Icons.collections_bookmark_outlined,
+        Icons.collections_bookmark,
+      ),
       label: 'Library',
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
-    final tabs = [
-      for (final (index, tab) in _tabs.indexed)
-        _TerminalTab(
-          icon: tab.icon,
-          selectedIcon: tab.selectedIcon,
-          label: tab.label,
-          selected: index == currentIndex,
-          onTap: () => onTabSelected(index),
-        ),
-    ];
-
     // Uses the space actually given rather than the window size, so
     // previews at a fixed size pick the right layout too.
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= railBreakpoint;
+        final tabs = [
+          for (final (index, tab) in _tabs.indexed)
+            _TerminalTab(
+              icon: tab.icon,
+              logoSize: wide ? 28 : 20,
+              label: tab.label,
+              selected: index == currentIndex,
+              onTap: () => onTabSelected(index),
+            ),
+        ];
+
         return Scaffold(
           body: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -76,10 +79,6 @@ class AppShell extends StatelessWidget {
                     width: 96,
                     child: Column(
                       children: [
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 16),
-                          child: AppLogo(),
-                        ),
                         for (final tab in tabs)
                           SizedBox(height: 72, child: tab),
                       ],
@@ -162,19 +161,34 @@ class _TabPanel extends StatelessWidget {
   }
 }
 
+sealed class _TabIcon {
+  const _TabIcon();
+}
+
+final class _LogoTabIcon extends _TabIcon {
+  const _LogoTabIcon();
+}
+
+final class _MaterialTabIcon extends _TabIcon {
+  const _MaterialTabIcon(this.icon, this.selectedIcon);
+
+  final IconData icon;
+  final IconData selectedIcon;
+}
+
 /// One tab: icon over an uppercase label. The selected tab glows and its
 /// label is bracketed, like `[HOME]`.
 class _TerminalTab extends StatelessWidget {
   const _TerminalTab({
     required this.icon,
-    required this.selectedIcon,
+    required this.logoSize,
     required this.label,
     required this.selected,
     required this.onTap,
   });
 
-  final IconData icon;
-  final IconData selectedIcon;
+  final _TabIcon icon;
+  final double logoSize;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -211,12 +225,18 @@ class _TerminalTab extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              selected ? selectedIcon : icon,
-              size: 20,
-              color: color,
-              shadows: glow,
-            ),
+            switch (icon) {
+              _LogoTabIcon() => Opacity(
+                opacity: selected ? 1 : 0.38,
+                child: AppLogo(size: logoSize),
+              ),
+              _MaterialTabIcon(:final icon, :final selectedIcon) => Icon(
+                selected ? selectedIcon : icon,
+                size: 20,
+                color: color,
+                shadows: glow,
+              ),
+            },
             const SizedBox(height: 4),
             Text.rich(
               TextSpan(

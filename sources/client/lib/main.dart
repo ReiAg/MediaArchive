@@ -5,6 +5,8 @@ import 'package:media_archiver/data/database/app_database.dart';
 import 'package:media_archiver/data/repositories/media_repository.dart';
 import 'package:media_archiver/dev/page_preview.dart';
 import 'package:media_archiver/dev/sample_media_items.dart';
+import 'package:media_archiver/features/add_item/creators/entry_creator.dart';
+import 'package:media_archiver/features/add_item/creators/implementations/manga_creator.dart';
 import 'package:media_archiver/features/add_item/view/add_item_page.dart';
 import 'package:media_archiver/features/home/view/home_page.dart';
 import 'package:media_archiver/features/library/view/library_page.dart';
@@ -17,11 +19,23 @@ import 'package:media_archiver/widgets/stored_media_items.dart';
 
 void main() {
   runApp(
-    // One database for the whole app, opened on first use and closed when
-    // the app shuts down.
-    RepositoryProvider(
-      create: (_) => MediaRepository(AppDatabase()),
-      dispose: (repository) => repository.close(),
+    MultiRepositoryProvider(
+      providers: [
+        // One database for the whole app, opened on first use and closed when
+        // the app shuts down.
+        RepositoryProvider(
+          create: (_) => MediaRepository(AppDatabase()),
+          dispose: (repository) => repository.close(),
+        ),
+        RepositoryProvider(
+          create: (_) => EntryCreatorRegistry([
+            // Temporary client-side AniList search; swap for the backend endpoint later.
+            MangaEntryCreatorService(
+              suggestionProvider: const AnilistMangaSuggestionProvider().search,
+            ),
+          ]),
+        ),
+      ],
       child: const MediaArchiverApp(),
     ),
   );
@@ -193,7 +207,7 @@ Widget appSearchPreview() => _shellPreview(1, const SearchPage());
 Widget appLibraryPreview() =>
     _shellPreview(2, LibraryPage(items: sampleMediaItems));
 
-@PagePreview(name: 'Add title', groupBySize: true)
+@PagePreview(name: 'Add entry', groupBySize: true)
 Widget appAddItemPreview() => addItemPagePreview();
 
 Widget _shellPreview(int tab, Widget page) =>

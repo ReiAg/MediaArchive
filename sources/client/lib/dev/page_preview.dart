@@ -45,10 +45,18 @@ final class PagePreview extends MultiPreview {
   );
 }
 
-/// App theme, plus the [Scaffold] that the app shell gives tab pages.
-/// Clipped like a real screen: some backgrounds (e.g. `MediaPattern`) draw
-/// past their edges and would spill over the previewer otherwise.
-Widget pagePreviewWrapper(Widget child) => Theme(
-  data: MediaArchiverApp.theme,
-  child: ClipRect(child: Scaffold(body: child)),
+/// App theme, `material_ui` localizations (the IDE previewer host only
+/// provides `flutter/material.dart`'s), [ScaffoldMessenger], and the
+/// [Scaffold] that the app shell gives tab pages. Clipped like a real screen:
+/// some backgrounds (e.g. `MediaPattern`) draw past their edges and would
+/// spill over the previewer otherwise.
+Widget pagePreviewWrapper(Widget child) => Localizations(
+  locale: const Locale('en', 'US'),
+  delegates: GlobalMaterialLocalizations.delegates,
+  child: Theme(
+    data: MediaArchiverApp.theme,
+    child: ScaffoldMessenger(
+      child: ClipRect(child: Scaffold(body: child)),
+    ),
+  ),
 );

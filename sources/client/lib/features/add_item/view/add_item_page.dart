@@ -1,269 +1,171 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:media_archiver/data/repositories/media_repository.dart';
 import 'package:media_archiver/dev/page_preview.dart';
-import 'package:media_archiver/domain/media/media_item.dart';
-import 'package:media_archiver/domain/media/media_type.dart';
+import 'package:media_archiver/features/add_item/creators/entry_creator.dart';
+import 'package:media_archiver/features/add_item/creators/implementations/manga_creator.dart';
 import 'package:media_archiver/widgets/crt_background.dart';
-import 'package:media_archiver/widgets/media_type_visuals.dart';
 
-/// Form for adding a title by hand, opened from the Library's "+".
-///
-/// Once there's a backend, "+" is meant to open a catalog search first, with
-/// this form as the "can't find it? add manually" fallback.
+/// Step-by-step flow for adding an entry, opened from the Library's "Add entry".
 class AddItemPage extends StatefulWidget {
-  const AddItemPage({super.key});
+  const AddItemPage({this.registry, super.key});
+
+  /// Optional override for the creator registry; defaults to the one provided
+  /// in the widget tree.
+  final EntryCreatorRegistry? registry;
 
   @override
   State<AddItemPage> createState() => _AddItemPageState();
 }
 
 class _AddItemPageState extends State<AddItemPage> {
-  final _formKey = GlobalKey<FormState>();
-  final _title = TextEditingController();
-  final _year = TextEditingController();
-  final _description = TextEditingController();
+  EntryCreatorService? _selectedCreator;
 
-  /// Books first: they're what gets recorded for now.
-  MediaType _type = MediaType.book;
-  bool _saving = false;
+  void _backToTypeSelection() => setState(() => _selectedCreator = null);
 
   @override
-  void dispose() {
-    _title.dispose();
-    _year.dispose();
-    _description.dispose();
-    super.dispose();
+  Widget build(BuildContext context) {
+    final selected = _selectedCreator;
+    final creators =
+        (widget.registry ?? context.read<EntryCreatorRegistry>()).getAll();
+    final titleText = selected?.getEntryType().label ?? 'Select media type';
+
+    return PopScope(
+      canPop: selected == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && selected != null) {
+          _backToTypeSelection();
+        }
+      },
+      child: Scaffold(
+        extendBodyBehindAppBar: true,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          leading: selected != null
+              ? BackButton(onPressed: _backToTypeSelection)
+              : null,
+          title: Text(titleText),
+        ),
+        body: CrtBackground(
+          child: SafeArea(
+            bottom: false,
+            child: selected == null
+                ? _TypeSelectionStep(
+                    creators: creators,
+                    onSelected: (creator) =>
+                        setState(() => _selectedCreator = creator),
+                  )
+                : Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 600),
+                      child: selected.buildCreationWidget(context),
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
   }
+}
 
-  Future<void> _save() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+/// Step 1: pick a user-facing media type.
+class _TypeSelectionStep extends StatelessWidget {
+  const _TypeSelectionStep({
+    required this.creators,
+    required this.onSelected,
+  });
 
-    final repository = context.read<MediaRepository>();
-    final title = _title.text.trim();
-    final description = _description.text.trim();
-    final year = int.tryParse(_year.text);
+  final List<EntryCreatorService> creators;
+  final ValueChanged<EntryCreatorService> onSelected;
 
-    setState(() => _saving = true);
-    try {
-      // One subclass per type; per-type fields will be added here later.
-      await repository.add(
-        (id, now) => switch (_type) {
-          MediaType.book => Book(
-            id: id,
-            title: title,
-            description: description.isEmpty ? null : description,
-            releaseYear: year,
-            createdAt: now,
-            updatedAt: now,
-          ),
-          MediaType.movie => Movie(
-            id: id,
-            title: title,
-            description: description.isEmpty ? null : description,
-            releaseYear: year,
-            createdAt: now,
-            updatedAt: now,
-          ),
-          MediaType.show => Show(
-            id: id,
-            title: title,
-            description: description.isEmpty ? null : description,
-            releaseYear: year,
-            createdAt: now,
-            updatedAt: now,
-          ),
-          MediaType.game => Game(
-            id: id,
-            title: title,
-            description: description.isEmpty ? null : description,
-            releaseYear: year,
-            createdAt: now,
-            updatedAt: now,
-          ),
-        },
-      );
-      if (mounted) context.pop();
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _saving = false);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('[SAVE FAILED] $error')));
-    }
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      padding: EdgeInsets.zero,
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 240,
+        mainAxisSpacing: 0,
+        crossAxisSpacing: 0,
+        childAspectRatio: 1,
+      ),
+      itemCount: creators.length,
+      itemBuilder: (context, index) {
+        final creator = creators[index];
+        return _EntryTypeCard(
+          creator: creator,
+          onTap: () => onSelected(creator),
+        );
+      },
+    );
   }
+}
+
+/// Sharp-cornered Windows-style panel representing a registered
+/// [EntryCreatorService].
+class _EntryTypeCard extends StatelessWidget {
+  const _EntryTypeCard({required this.creator, required this.onTap});
+
+  final EntryCreatorService creator;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final entryType = creator.getEntryType();
+    final accent = entryType.color;
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        title: const Text('New title'),
+    return Material(
+      color: Color.alphaBlend(
+        accent.withValues(alpha: 0.14),
+        Colors.black.withValues(alpha: 0.72),
       ),
-      body: CrtBackground(
-        child: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 600),
-              child: Form(
-                key: _formKey,
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    _Label('Type', theme: theme),
-                    _TypePicker(
-                      selected: _type,
-                      onChanged: (type) => setState(() => _type = type),
-                    ),
-                    const SizedBox(height: 24),
-                    TextFormField(
-                      controller: _title,
-                      autofocus: true,
-                      textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'Title',
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (value) =>
-                          (value ?? '').trim().isEmpty ? 'Enter a title' : null,
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _year,
-                      keyboardType: TextInputType.number,
-                      textInputAction: TextInputAction.next,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(4),
-                      ],
-                      decoration: const InputDecoration(
-                        labelText: 'Release year',
-                        // Same placeholder the card shows for a missing year.
-                        hintText: '????',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _description,
-                      minLines: 3,
-                      maxLines: 6,
-                      decoration: const InputDecoration(
-                        labelText: 'Description',
-                        alignLabelWithHint: true,
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      onPressed: _saving ? null : _save,
-                      child: const Text('Save'),
+      // shape: Border.all(color: accent.withValues(alpha: 0.45)),
+      shape: Border(),
+
+      child: InkWell(
+        onTap: onTap,
+        splashColor: accent.withValues(alpha: 0.15),
+        highlightColor: accent.withValues(alpha: 0.08),
+        child: Stack(
+          children: [
+            if (entryType.background case final background?)
+              Positioned.fill(child: IgnorePointer(child: background))
+            else
+              Align(
+                alignment: const Alignment(0, -0.18),
+                child: Icon(
+                  entryType.icon,
+                  color: accent,
+                  size: 44,
+                  shadows: [
+                    Shadow(
+                      color: accent.withValues(alpha: 0.55),
+                      blurRadius: 8,
                     ),
                   ],
                 ),
               ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Small uppercase label above a group of fields, terminal style.
-class _Label extends StatelessWidget {
-  const _Label(this.text, {required this.theme});
-
-  final String text;
-  final ThemeData theme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        text.toUpperCase(),
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: Colors.white54,
-          letterSpacing: 1.5,
-        ),
-      ),
-    );
-  }
-}
-
-/// One button per media type, in the type's own colour when selected.
-class _TypePicker extends StatelessWidget {
-  const _TypePicker({required this.selected, required this.onChanged});
-
-  final MediaType selected;
-  final ValueChanged<MediaType> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Row(
-      children: [
-        for (final type in MediaType.values)
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Semantics(
-                button: true,
-                selected: type == selected,
-                label: type.label,
-                excludeSemantics: true,
-                child: Material(
-                  color: type == selected
-                      ? type.color.withValues(alpha: 0.12)
-                      : Colors.black.withValues(alpha: 0.4),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    side: BorderSide(
-                      color: type == selected ? type.color : Colors.white24,
-                    ),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => onChanged(type),
-                    child: SizedBox(
-                      height: 72,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            type.icon,
-                            color: type == selected
-                                ? type.color
-                                : Colors.white54,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            type.label.toUpperCase(),
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: type == selected
-                                  ? type.color
-                                  : Colors.white54,
-                              letterSpacing: 1.2,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+            Positioned(
+              left: 12,
+              right: 12,
+              bottom: 10,
+              child: Text(
+                entryType.label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  letterSpacing: 0.5,
                 ),
               ),
             ),
-          ),
-      ],
+          ],
+        ),
+      ),
     );
   }
 }
 
-@PagePreview(name: 'Add title')
-Widget addItemPagePreview() => const AddItemPage();
+@PagePreview(name: 'Add entry')
+Widget addItemPagePreview() => RepositoryProvider(
+  create: (_) => EntryCreatorRegistry(const [MangaEntryCreatorService()]),
+  child: const AddItemPage(),
+);
